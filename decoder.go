@@ -63,7 +63,8 @@ func (d decoder) readBytes(num uint32) ([]byte, error) {
 		chunk := int(min(num-uint32(start), readChunkSize)) //nolint:gosec // same as above
 		result = slices.Grow(result, chunk)[:start+chunk]
 
-		if _, err := io.ReadFull(d.r, result[start:]); err != nil {
+		_, err := io.ReadFull(d.r, result[start:])
+		if err != nil {
 			if errors.Is(err, io.EOF) && start > 0 {
 				err = io.ErrUnexpectedEOF
 			}
@@ -72,7 +73,8 @@ func (d decoder) readBytes(num uint32) ([]byte, error) {
 		}
 	}
 
-	if _, err := d.h.Write(result); err != nil {
+	_, err := d.h.Write(result)
+	if err != nil {
 		return nil, fmt.Errorf("update digest: %w", err)
 	}
 

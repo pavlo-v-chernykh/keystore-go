@@ -15,13 +15,16 @@ func readKeyStore(filename string, password []byte) keystore.KeyStore {
 	}
 
 	defer func() {
-		if err := f.Close(); err != nil {
+		err := f.Close()
+		if err != nil {
 			log.Fatal(err)
 		}
 	}()
 
 	ks := keystore.New()
-	if err := ks.Load(f, password); err != nil {
+
+	err = ks.Load(f, password)
+	if err != nil {
 		log.Fatal(err) //nolint: gocritic
 	}
 

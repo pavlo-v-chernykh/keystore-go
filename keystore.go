@@ -101,34 +101,41 @@ func (ks KeyStore) Store(w io.Writer, password []byte) error {
 	passwordBytes := passwordBytes(password)
 	defer zeroing(passwordBytes)
 
-	if _, err := e.h.Write(passwordBytes); err != nil {
+	_, err := e.h.Write(passwordBytes)
+	if err != nil {
 		return fmt.Errorf("update digest with password: %w", err)
 	}
 
-	if _, err := e.h.Write(whitenerMessage); err != nil {
+	_, err = e.h.Write(whitenerMessage)
+	if err != nil {
 		return fmt.Errorf("update digest with whitener message: %w", err)
 	}
 
-	if err := e.writeUint32(magic); err != nil {
+	err = e.writeUint32(magic)
+	if err != nil {
 		return fmt.Errorf("write magic: %w", err)
 	}
 	// always write latest version
-	if err := e.writeUint32(version02); err != nil {
+	err = e.writeUint32(version02)
+	if err != nil {
 		return fmt.Errorf("write version: %w", err)
 	}
 
-	if err := e.writeUint32(uint32(len(ks.m))); err != nil { //nolint:gosec
+	err = e.writeUint32(uint32(len(ks.m))) //nolint:gosec
+	if err != nil {
 		return fmt.Errorf("write number of entries: %w", err)
 	}
 
 	for _, alias := range ks.Aliases() {
 		switch typedEntry := ks.m[alias].(type) {
 		case PrivateKeyEntry:
-			if err := e.writePrivateKeyEntry(alias, typedEntry); err != nil {
+			err = e.writePrivateKeyEntry(alias, typedEntry)
+			if err != nil {
 				return fmt.Errorf("write private key entry: %w", err)
 			}
 		case TrustedCertificateEntry:
-			if err := e.writeTrustedCertificateEntry(alias, typedEntry); err != nil {
+			err = e.writeTrustedCertificateEntry(alias, typedEntry)
+			if err != nil {
 				return fmt.Errorf("write trusted certificate entry: %w", err)
 			}
 		default:
@@ -136,7 +143,8 @@ func (ks KeyStore) Store(w io.Writer, password []byte) error {
 		}
 	}
 
-	if err := e.writeBytes(e.h.Sum(nil)); err != nil {
+	err = e.writeBytes(e.h.Sum(nil))
+	if err != nil {
 		return fmt.Errorf("write digest: %w", err)
 	}
 
@@ -154,11 +162,13 @@ func (ks KeyStore) Load(r io.Reader, password []byte) error {
 	passwordBytes := passwordBytes(password)
 	defer zeroing(passwordBytes)
 
-	if _, err := d.h.Write(passwordBytes); err != nil {
+	_, err := d.h.Write(passwordBytes)
+	if err != nil {
 		return fmt.Errorf("update digest with password: %w", err)
 	}
 
-	if _, err := d.h.Write(whitenerMessage); err != nil {
+	_, err = d.h.Write(whitenerMessage)
+	if err != nil {
 		return fmt.Errorf("update digest with whitener message: %w", err)
 	}
 
@@ -207,7 +217,8 @@ func (ks KeyStore) Load(r io.Reader, password []byte) error {
 // SetPrivateKeyEntry adds PrivateKeyEntry into keystore by alias encrypted with password.
 // It is strongly recommended to fill password slice with zero after usage.
 func (ks KeyStore) SetPrivateKeyEntry(alias string, entry PrivateKeyEntry, password []byte) error {
-	if err := entry.validate(); err != nil {
+	err := entry.validate()
+	if err != nil {
 		return fmt.Errorf("validate private key entry: %w", err)
 	}
 
@@ -275,7 +286,8 @@ func (ks KeyStore) IsPrivateKeyEntry(alias string) bool {
 
 // SetTrustedCertificateEntry adds TrustedCertificateEntry into keystore by alias.
 func (ks KeyStore) SetTrustedCertificateEntry(alias string, entry TrustedCertificateEntry) error {
-	if err := entry.validate(); err != nil {
+	err := entry.validate()
+	if err != nil {
 		return fmt.Errorf("validate trusted certificate entry: %w", err)
 	}
 
@@ -340,7 +352,8 @@ func (e PrivateKeyEntry) validate() error {
 	}
 
 	for i, c := range e.CertificateChain {
-		if err := c.validate(); err != nil {
+		err := c.validate()
+		if err != nil {
 			return fmt.Errorf("validate certificate %d in chain: %w", i, err)
 		}
 	}
