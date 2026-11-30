@@ -26,7 +26,7 @@ type decoder struct {
 }
 
 func (d decoder) readUint16() (uint16, error) {
-	b, err := d.readBytes(2) //nolint:gomnd,mnd
+	b, err := d.readBytes(2) //nolint:mnd
 	if err != nil {
 		return 0, err
 	}
@@ -35,7 +35,7 @@ func (d decoder) readUint16() (uint16, error) {
 }
 
 func (d decoder) readUint32() (uint32, error) {
-	b, err := d.readBytes(4) //nolint:gomnd,mnd
+	b, err := d.readBytes(4) //nolint:mnd
 	if err != nil {
 		return 0, err
 	}
@@ -44,7 +44,7 @@ func (d decoder) readUint32() (uint32, error) {
 }
 
 func (d decoder) readUint64() (uint64, error) {
-	b, err := d.readBytes(8) //nolint:gomnd,mnd
+	b, err := d.readBytes(8) //nolint:mnd
 	if err != nil {
 		return 0, err
 	}

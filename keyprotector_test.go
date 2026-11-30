@@ -24,7 +24,7 @@ func TestGetPrivateKeyEntryShortEncryptedKey(t *testing.T) {
 			encodedKey, err := asn1.Marshal(keyInfo{
 				Algo: pkix.AlgorithmIdentifier{
 					Algorithm:  supportedPrivateKeyAlgorithmOid,
-					Parameters: asn1.RawValue{Tag: 5}, //nolint:gomnd,mnd
+					Parameters: asn1.RawValue{Tag: 5}, //nolint:mnd
 				},
 				PrivateKey: bytes.Repeat([]byte{0x41}, blobLen),
 			})

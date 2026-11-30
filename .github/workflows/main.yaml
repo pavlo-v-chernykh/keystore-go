@@ -19,11 +19,15 @@ jobs:
     steps:
       - name: Clone repository
         uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22.7'
       - name: Lint
-        uses: golangci/golangci-lint-action@v6
+        uses: golangci/golangci-lint-action@v9
         with:
           args: --timeout=5m0s -c .golangci.yaml
-          version: v1.61.0
+          version: v2.15.0
   test:
     name: Test
     runs-on: ubuntu-latest
