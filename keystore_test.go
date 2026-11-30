@@ -1,8 +1,10 @@
 package keystore
 
 import (
+	"bytes"
 	"encoding/pem"
 	"os"
+	"runtime"
 	"sort"
 	"testing"
 	"time"
@@ -244,4 +246,79 @@ func readCertificate(t *testing.T) []byte {
 	assert.Equal(t, "CERTIFICATE", b.Type, "should be a certificate")
 
 	return b.Bytes
+}
+
+// TestLoadOversizedLengthFields is a regression test for GHSA-w88p-9hcw-qvm5:
+// tiny crafted keystores whose length/count fields claim huge sizes must fail
+// with an error instead of allocating memory proportional to the claimed size.
+func TestLoadOversizedLengthFields(t *testing.T) {
+	be := func(v uint32) []byte { return []byte{byte(v >> 24), byte(v >> 16), byte(v >> 8), byte(v)} }
+	header := func(version uint32) []byte {
+		h := append(be(magic), be(version)...)
+
+		return append(h, be(1)...) // one entry
+	}
+	timestamp := make([]byte, 8)
+	emptyAlias := []byte{0, 0}
+
+	table := []struct {
+		name  string
+		input []byte
+	}{
+		{
+			name: "private key entry with huge certificate count",
+			input: concat(header(version01), be(privateKeyTag), emptyAlias, timestamp,
+				be(0),          // encrypted private key length
+				be(0xFFFFFFFF), // number of certificates
+			),
+		},
+		{
+			name: "private key entry with huge private key length",
+			input: concat(header(version01), be(privateKeyTag), emptyAlias, timestamp,
+				be(0xFFFFFFFF), // encrypted private key length
+			),
+		},
+		{
+			name: "private key entry with huge certificate length",
+			input: concat(header(version01), be(privateKeyTag), emptyAlias, timestamp,
+				be(0),          // encrypted private key length
+				be(1),          // number of certificates
+				be(0xFFFFFFFF), // certificate length
+			),
+		},
+		{
+			name: "trusted certificate entry with huge certificate length",
+			input: concat(header(version01), be(trustedCertificateTag), emptyAlias, timestamp,
+				be(0xFFFFFFFF), // certificate length
+			),
+		},
+	}
+
+	for _, tt := range table {
+		t.Run(tt.name, func(t *testing.T) {
+			require.Less(t, len(tt.input), 40)
+
+			var before, after runtime.MemStats
+
+			runtime.GC()
+			runtime.ReadMemStats(&before)
+
+			err := New().Load(bytes.NewReader(tt.input), []byte("password"))
+
+			runtime.ReadMemStats(&after)
+
+			require.Error(t, err)
+			assert.Less(t, after.TotalAlloc-before.TotalAlloc, uint64(1<<20),
+				"decoder allocated memory proportional to an untrusted length field")
+		})
+	}
+}
+
+func concat(parts ...[]byte) []byte {
+	var result []byte
+	for _, p := range parts {
+		result = append(result, p...)
+	}
+
+	return result
 }
