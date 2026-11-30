@@ -78,7 +78,7 @@ func decrypt(data []byte, password []byte) ([]byte, error) {
 	}
 
 	plainKey := make([]byte, encryptedKeyLen)
-	for i := 0; i < len(plainKey); i++ {
+	for i := range plainKey {
 		plainKey[i] = encryptedKey[i] ^ xorKey[i]
 	}
 

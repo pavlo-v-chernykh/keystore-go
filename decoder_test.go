@@ -23,7 +23,7 @@ func TestReadUint16(t *testing.T) {
 	}
 
 	var table = func() []item {
-		var table []item
+		table := make([]item, 0, 5)
 		table = append(table, item{
 			input:  nil,
 			number: 0,
@@ -43,7 +43,7 @@ func TestReadUint16(t *testing.T) {
 			hash:   sha1.Sum(nil),
 		})
 		buf := make([]byte, 2)
-		var number uint16 = 10
+		number := uint16(10)
 		binary.BigEndian.PutUint16(buf, number)
 		table = append(table, item{
 			input:  buf,
@@ -91,7 +91,7 @@ func TestReadUint32(t *testing.T) {
 	}
 
 	var table = func() []item {
-		var table []item
+		table := make([]item, 0, 5)
 		table = append(table, item{
 			input:  nil,
 			number: 0,
@@ -111,7 +111,7 @@ func TestReadUint32(t *testing.T) {
 			hash:   sha1.Sum(nil),
 		})
 		buf := make([]byte, 4)
-		var number uint32 = 10
+		number := uint32(10)
 		binary.BigEndian.PutUint32(buf, number)
 		table = append(table, item{
 			input:  buf,
@@ -159,7 +159,7 @@ func TestReadUint64(t *testing.T) {
 	}
 
 	table := func() []item {
-		var table []item
+		table := make([]item, 0, 5)
 		table = append(table, item{
 			input:  nil,
 			number: 0,
@@ -231,7 +231,7 @@ func TestReadBytes(t *testing.T) {
 	}
 
 	table := func() []item {
-		var table []item
+		table := make([]item, 0, 4)
 		table = append(table, item{
 			input:   nil,
 			readLen: 0,
@@ -293,7 +293,7 @@ func TestReadString(t *testing.T) {
 	}
 
 	table := func() []item {
-		var table []item
+		table := make([]item, 0, 4)
 		table = append(table, item{
 			input:  nil,
 			string: "",
@@ -319,7 +319,7 @@ func TestReadString(t *testing.T) {
 			hash: sha1.Sum([]byte{1, 2}),
 		})
 		str := "some string to read"
-		buf := make([]byte, 2)
+		buf := make([]byte, 2, 2+len(str))
 		binary.BigEndian.PutUint16(buf, uint16(len(str))) //nolint:gosec
 		buf = append(buf, []byte(str)...)
 		table = append(table, item{
@@ -357,7 +357,7 @@ func TestReadCertificate(t *testing.T) {
 	}
 
 	var table = func() []item {
-		var table []item
+		table := make([]item, 0, 6)
 		table = append(table, item{
 			input:   nil,
 			version: version01,
@@ -396,7 +396,7 @@ func TestReadCertificate(t *testing.T) {
 			}
 		}())
 		table = append(table, func() item {
-			buf := make([]byte, 2)
+			buf := make([]byte, 2, 2+len(defaultCertificateType)+4)
 			byteOrder.PutUint16(buf, uint16(len(defaultCertificateType)))
 			buf = append(buf, []byte(defaultCertificateType)...)
 			buf = append(buf, 0, 0, 0, 0)
@@ -413,7 +413,7 @@ func TestReadCertificate(t *testing.T) {
 			}
 		}())
 		table = append(table, func() item {
-			buf := make([]byte, 2)
+			buf := make([]byte, 2, 2+len(defaultCertificateType)+4)
 			byteOrder.PutUint16(buf, uint16(len(defaultCertificateType)))
 			buf = append(buf, []byte(defaultCertificateType)...)
 			buf = append(buf, 0, 0, 0, 1)

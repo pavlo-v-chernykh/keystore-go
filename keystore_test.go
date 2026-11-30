@@ -20,7 +20,7 @@ func TestSetGetMethods(t *testing.T) {
 		PrivateKey:   readPrivateKey(t),
 		CertificateChain: []Certificate{
 			{
-				Type:    "X509",
+				Type:    defaultCertificateType,
 				Content: readCertificate(t),
 			},
 		},
@@ -28,7 +28,7 @@ func TestSetGetMethods(t *testing.T) {
 	tce := TrustedCertificateEntry{
 		CreationTime: time.Now(),
 		Certificate: Certificate{
-			Type:    "X509",
+			Type:    defaultCertificateType,
 			Content: readCertificate(t),
 		},
 	}
@@ -73,7 +73,7 @@ func TestIsMethods(t *testing.T) {
 		PrivateKey:   readPrivateKey(t),
 		CertificateChain: []Certificate{
 			{
-				Type:    "X509",
+				Type:    defaultCertificateType,
 				Content: readCertificate(t),
 			},
 		},
@@ -81,7 +81,7 @@ func TestIsMethods(t *testing.T) {
 	tce := TrustedCertificateEntry{
 		CreationTime: time.Now(),
 		Certificate: Certificate{
-			Type:    "X509",
+			Type:    defaultCertificateType,
 			Content: readCertificate(t),
 		},
 	}
@@ -113,7 +113,7 @@ func TestAliases(t *testing.T) {
 		PrivateKey:   readPrivateKey(t),
 		CertificateChain: []Certificate{
 			{
-				Type:    "X509",
+				Type:    defaultCertificateType,
 				Content: readCertificate(t),
 			},
 		},
@@ -121,7 +121,7 @@ func TestAliases(t *testing.T) {
 	tce := TrustedCertificateEntry{
 		CreationTime: time.Now(),
 		Certificate: Certificate{
-			Type:    "X509",
+			Type:    defaultCertificateType,
 			Content: readCertificate(t),
 		},
 	}

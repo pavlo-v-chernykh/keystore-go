@@ -192,7 +192,7 @@ func (d decoder) readTrustedCertificateEntry(version uint32) (TrustedCertificate
 	return trustedCertificateEntry, nil
 }
 
-func (d decoder) readEntry(version uint32) (string, interface{}, error) {
+func (d decoder) readEntry(version uint32) (string, any, error) {
 	tag, err := d.readUint32()
 	if err != nil {
 		return "", nil, fmt.Errorf("read tag: %w", err)

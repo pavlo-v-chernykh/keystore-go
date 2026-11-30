@@ -9,7 +9,7 @@ import (
 )
 
 func readKeyStore(filename string, password []byte) keystore.KeyStore {
-	f, err := os.Open(filename)
+	f, err := os.Open(filename) //nolint:gosec // path is a CLI argument by design
 	if err != nil {
 		log.Fatal(err)
 	}
