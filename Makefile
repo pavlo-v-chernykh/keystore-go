@@ -1,6 +1,6 @@
 .PHONY: fmt
 fmt:
-	go fmt github.com/pavlo-v-chernykh/keystore-go/v4/...
+	golangci-lint fmt -c .golangci.yaml
 
 .PHONY: lint
 lint:

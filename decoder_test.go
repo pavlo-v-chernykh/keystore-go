@@ -22,7 +22,7 @@ func TestReadUint16(t *testing.T) {
 		hash   [sha1.Size]byte
 	}
 
-	var table = func() []item {
+	table := func() []item {
 		table := make([]item, 0, 5)
 		table = append(table, item{
 			input:  nil,
@@ -90,7 +90,7 @@ func TestReadUint32(t *testing.T) {
 		hash   [sha1.Size]byte
 	}
 
-	var table = func() []item {
+	table := func() []item {
 		table := make([]item, 0, 5)
 		table = append(table, item{
 			input:  nil,
@@ -356,7 +356,7 @@ func TestReadCertificate(t *testing.T) {
 		hash    [sha1.Size]byte
 	}
 
-	var table = func() []item {
+	table := func() []item {
 		table := make([]item, 0, 6)
 		table = append(table, item{
 			input:   nil,
