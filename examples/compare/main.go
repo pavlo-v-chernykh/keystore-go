@@ -28,13 +28,16 @@ func readKeyStore(filename string, password []byte) keystore.KeyStore {
 	}
 
 	defer func() {
-		if err := f.Close(); err != nil {
+		err := f.Close()
+		if err != nil {
 			panic(err)
 		}
 	}()
 
 	ks := keystore.New()
-	if err := ks.Load(f, password); err != nil {
+
+	err = ks.Load(f, password)
+	if err != nil {
 		panic(err)
 	}
 
@@ -48,7 +51,8 @@ func writeKeyStore(ks keystore.KeyStore, filename string, password []byte) {
 	}
 
 	defer func() {
-		if err := f.Close(); err != nil {
+		err := f.Close()
+		if err != nil {
 			panic(err)
 		}
 	}()
@@ -139,19 +143,23 @@ func main() {
 		},
 	}
 
-	if err := ks1.SetPrivateKeyEntry("pke1", pke1, password); err != nil {
+	err := ks1.SetPrivateKeyEntry("pke1", pke1, password)
+	if err != nil {
 		panic(err)
 	}
 
-	if err := ks1.SetPrivateKeyEntry("pke2", pke2, password); err != nil {
+	err = ks1.SetPrivateKeyEntry("pke2", pke2, password)
+	if err != nil {
 		panic(err)
 	}
 
-	if err := ks2.SetPrivateKeyEntry("pke1", pke1, password); err != nil {
+	err = ks2.SetPrivateKeyEntry("pke1", pke1, password)
+	if err != nil {
 		panic(err)
 	}
 
-	if err := ks2.SetPrivateKeyEntry("pke2", pke2, password); err != nil {
+	err = ks2.SetPrivateKeyEntry("pke2", pke2, password)
+	if err != nil {
 		panic(err)
 	}
 

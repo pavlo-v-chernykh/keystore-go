@@ -37,11 +37,13 @@ func (e encoder) writeUint64(value uint64) error {
 }
 
 func (e encoder) writeBytes(value []byte) error {
-	if _, err := e.w.Write(value); err != nil {
+	_, err := e.w.Write(value)
+	if err != nil {
 		return fmt.Errorf("write %d bytes: %w", len(value), err)
 	}
 
-	if _, err := e.h.Write(value); err != nil {
+	_, err = e.h.Write(value)
+	if err != nil {
 		return fmt.Errorf("update digest: %w", err)
 	}
 
@@ -54,11 +56,13 @@ func (e encoder) writeString(value string) error {
 		return fmt.Errorf("got string %d bytes long, max length is %d", strLen, math.MaxUint16)
 	}
 
-	if err := e.writeUint16(uint16(strLen)); err != nil {
+	err := e.writeUint16(uint16(strLen))
+	if err != nil {
 		return fmt.Errorf("write length: %w", err)
 	}
 
-	if err := e.writeBytes([]byte(value)); err != nil {
+	err = e.writeBytes([]byte(value))
+	if err != nil {
 		return fmt.Errorf("write body: %w", err)
 	}
 
@@ -66,7 +70,8 @@ func (e encoder) writeString(value string) error {
 }
 
 func (e encoder) writeCertificate(cert Certificate) error {
-	if err := e.writeString(cert.Type); err != nil {
+	err := e.writeString(cert.Type)
+	if err != nil {
 		return fmt.Errorf("write type: %w", err)
 	}
 
@@ -75,11 +80,13 @@ func (e encoder) writeCertificate(cert Certificate) error {
 		return fmt.Errorf("got certificate %d bytes long, max length is %d", certLen, uint64(math.MaxUint32))
 	}
 
-	if err := e.writeUint32(uint32(certLen)); err != nil {
+	err = e.writeUint32(uint32(certLen))
+	if err != nil {
 		return fmt.Errorf("write length: %w", err)
 	}
 
-	if err := e.writeBytes(cert.Content); err != nil {
+	err = e.writeBytes(cert.Content)
+	if err != nil {
 		return fmt.Errorf("write content: %w", err)
 	}
 
@@ -87,15 +94,18 @@ func (e encoder) writeCertificate(cert Certificate) error {
 }
 
 func (e encoder) writePrivateKeyEntry(alias string, pke PrivateKeyEntry) error {
-	if err := e.writeUint32(privateKeyTag); err != nil {
+	err := e.writeUint32(privateKeyTag)
+	if err != nil {
 		return fmt.Errorf("write tag: %w", err)
 	}
 
-	if err := e.writeString(alias); err != nil {
+	err = e.writeString(alias)
+	if err != nil {
 		return fmt.Errorf("write alias: %w", err)
 	}
 
-	if err := e.writeUint64(uint64(pke.CreationTime.UnixMilli())); err != nil { //nolint:gosec
+	err = e.writeUint64(uint64(pke.CreationTime.UnixMilli()))
+	if err != nil {
 		return fmt.Errorf("write creation timestamp: %w", err)
 	}
 
@@ -104,11 +114,13 @@ func (e encoder) writePrivateKeyEntry(alias string, pke PrivateKeyEntry) error {
 		return fmt.Errorf("got encrypted content %d bytes long, max length is %d", length, uint64(math.MaxUint32))
 	}
 
-	if err := e.writeUint32(uint32(length)); err != nil {
+	err = e.writeUint32(uint32(length))
+	if err != nil {
 		return fmt.Errorf("filed to write length: %w", err)
 	}
 
-	if err := e.writeBytes(pke.PrivateKey); err != nil {
+	err = e.writeBytes(pke.PrivateKey)
+	if err != nil {
 		return fmt.Errorf("write content: %w", err)
 	}
 
@@ -118,12 +130,14 @@ func (e encoder) writePrivateKeyEntry(alias string, pke PrivateKeyEntry) error {
 			certNum, uint64(math.MaxUint32))
 	}
 
-	if err := e.writeUint32(uint32(certNum)); err != nil {
+	err = e.writeUint32(uint32(certNum))
+	if err != nil {
 		return fmt.Errorf("write number of certificates: %w", err)
 	}
 
 	for i, cert := range pke.CertificateChain {
-		if err := e.writeCertificate(cert); err != nil {
+		err = e.writeCertificate(cert)
+		if err != nil {
 			return fmt.Errorf("write %d certificate: %w", i, err)
 		}
 	}
@@ -132,19 +146,23 @@ func (e encoder) writePrivateKeyEntry(alias string, pke PrivateKeyEntry) error {
 }
 
 func (e encoder) writeTrustedCertificateEntry(alias string, tce TrustedCertificateEntry) error {
-	if err := e.writeUint32(trustedCertificateTag); err != nil {
+	err := e.writeUint32(trustedCertificateTag)
+	if err != nil {
 		return fmt.Errorf("write tag: %w", err)
 	}
 
-	if err := e.writeString(alias); err != nil {
+	err = e.writeString(alias)
+	if err != nil {
 		return fmt.Errorf("write alias: %w", err)
 	}
 
-	if err := e.writeUint64(uint64(tce.CreationTime.UnixMilli())); err != nil { //nolint:gosec
+	err = e.writeUint64(uint64(tce.CreationTime.UnixMilli()))
+	if err != nil {
 		return fmt.Errorf("write creation timestamp: %w", err)
 	}
 
-	if err := e.writeCertificate(tce.Certificate); err != nil {
+	err = e.writeCertificate(tce.Certificate)
+	if err != nil {
 		return fmt.Errorf("write certificate: %w", err)
 	}
 

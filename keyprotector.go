@@ -61,11 +61,13 @@ func decrypt(data []byte, password []byte) ([]byte, error) {
 	digest := salt
 
 	for i, xorOffset := 0, 0; i < numRounds; i++ {
-		if _, err := md.Write(passwordBytes); err != nil {
+		_, err = md.Write(passwordBytes)
+		if err != nil {
 			return nil, fmt.Errorf("update digest with password on %d round: %w", i, err)
 		}
 
-		if _, err := md.Write(digest); err != nil {
+		_, err = md.Write(digest)
+		if err != nil {
 			return nil, fmt.Errorf("update digest with digest from previous round on %d round: %w", i, err)
 		}
 
@@ -80,11 +82,13 @@ func decrypt(data []byte, password []byte) ([]byte, error) {
 		plainKey[i] = encryptedKey[i] ^ xorKey[i]
 	}
 
-	if _, err := md.Write(passwordBytes); err != nil {
+	_, err = md.Write(passwordBytes)
+	if err != nil {
 		return nil, fmt.Errorf("update digest with password: %w", err)
 	}
 
-	if _, err := md.Write(plainKey); err != nil {
+	_, err = md.Write(plainKey)
+	if err != nil {
 		return nil, fmt.Errorf("update digest with plain key: %w", err)
 	}
 
@@ -113,7 +117,9 @@ func encrypt(rand io.Reader, plainKey []byte, password []byte) ([]byte, error) {
 	}
 
 	salt := make([]byte, saltLen)
-	if _, err := rand.Read(salt); err != nil {
+
+	_, err := rand.Read(salt)
+	if err != nil {
 		return nil, fmt.Errorf("read random bytes: %w", err)
 	}
 
@@ -122,11 +128,13 @@ func encrypt(rand io.Reader, plainKey []byte, password []byte) ([]byte, error) {
 	digest := salt
 
 	for i, xorOffset := 0, 0; i < numRounds; i++ {
-		if _, err := md.Write(passwordBytes); err != nil {
+		_, err = md.Write(passwordBytes)
+		if err != nil {
 			return nil, fmt.Errorf("update digest with password on %d round: %w", i, err)
 		}
 
-		if _, err := md.Write(digest); err != nil {
+		_, err = md.Write(digest)
+		if err != nil {
 			return nil, fmt.Errorf("update digest with digest from prevous round on %d round: %w", i, err)
 		}
 
@@ -148,11 +156,13 @@ func encrypt(rand io.Reader, plainKey []byte, password []byte) ([]byte, error) {
 	copy(encryptedKey[encryptedKeyOffset:], tmpKey)
 	encryptedKeyOffset += plainKeyLen
 
-	if _, err := md.Write(passwordBytes); err != nil {
+	_, err = md.Write(passwordBytes)
+	if err != nil {
 		return nil, fmt.Errorf("update digest with password: %w", err)
 	}
 
-	if _, err := md.Write(plainKey); err != nil {
+	_, err = md.Write(plainKey)
+	if err != nil {
 		return nil, fmt.Errorf("udpate digest with plain key: %w", err)
 	}
 
