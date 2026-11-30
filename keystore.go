@@ -23,7 +23,7 @@ var (
 
 // KeyStore is a mapping of alias to pointer to PrivateKeyEntry or TrustedCertificateEntry.
 type KeyStore struct {
-	m map[string]interface{}
+	m map[string]any
 	r io.Reader
 
 	ordered        bool
@@ -75,7 +75,7 @@ func WithCustomRandomNumberGenerator(r io.Reader) Option {
 // New returns new initialized instance of the KeyStore.
 func New(options ...Option) KeyStore {
 	ks := KeyStore{
-		m: make(map[string]interface{}),
+		m: make(map[string]any),
 		r: rand.Reader,
 	}
 
