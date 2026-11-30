@@ -21,7 +21,7 @@ func TestGetPrivateKeyEntryShortEncryptedKey(t *testing.T) {
 
 	for blobLen := 0; blobLen <= minLen; blobLen++ {
 		t.Run(fmt.Sprintf("blob_len_%d", blobLen), func(t *testing.T) {
-			encodedKey, err := asn1.Marshal(keyInfo{
+			encodedKey, err := asn1.Marshal(encryptedPrivateKeyInfo{
 				Algo: pkix.AlgorithmIdentifier{
 					Algorithm:  supportedPrivateKeyAlgorithmOid,
 					Parameters: asn1.RawValue{Tag: 5}, //nolint:mnd
