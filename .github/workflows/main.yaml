@@ -1,30 +1,57 @@
 name: GitHub Actions Workflow
-on: [push]
+on:
+  push:
+    branches: [master]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   lint:
-    name: Lint
+    name: Lint (${{ matrix.dir }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - .
+          - examples/compare
+          - examples/keypass
+          - examples/pem
+          - examples/truststore
     steps:
       - name: Clone repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7.0.0
         with:
-          go-version: '1.22.7'
+          go-version: stable
       - name: Lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v9.3.0
         with:
-          args: --timeout=5m0s -c .golangci.yaml
           version: v2.15.0
+          working-directory: ${{ matrix.dir }}
+          args: --timeout=5m0s -c ${{ github.workspace }}/.golangci.yaml
   test:
-    name: Test
+    name: Test (Go ${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: go.mod
+            go-version-file: go.mod
+          - name: stable
+            go-version: stable
     steps:
       - name: Clone repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7.0.0
         with:
-          go-version: '1.22.7'
+          go-version-file: ${{ matrix.go-version-file }}
+          go-version: ${{ matrix.go-version }}
       - name: Test
-        run: go test -cover -count=1 -v github.com/pavlo-v-chernykh/keystore-go/v4/...
+        run: go test -race -cover -count=1 -v ./...
