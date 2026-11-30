@@ -37,6 +37,10 @@ func decrypt(data []byte, password []byte) ([]byte, error) {
 
 	md := sha1.New()
 
+	if len(keyInfo.PrivateKey) < saltLen+md.Size() {
+		return nil, errors.New("encrypted private key blob is too short")
+	}
+
 	passwordBytes := passwordBytes(password)
 	defer zeroing(passwordBytes)
 
