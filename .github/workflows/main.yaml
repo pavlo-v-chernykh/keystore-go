@@ -28,6 +28,7 @@ jobs:
         uses: actions/setup-go@v7.0.0
         with:
           go-version: stable
+          cache: false # golangci-lint-action has its own cache
       - name: Lint
         uses: golangci/golangci-lint-action@v9.3.0
         with:
