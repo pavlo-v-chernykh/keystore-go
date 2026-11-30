@@ -14,13 +14,13 @@ const saltLen = 20
 
 var supportedPrivateKeyAlgorithmOid = asn1.ObjectIdentifier([]int{1, 3, 6, 1, 4, 1, 42, 2, 17, 1, 1})
 
-type keyInfo struct {
+type encryptedPrivateKeyInfo struct {
 	Algo       pkix.AlgorithmIdentifier
 	PrivateKey []byte
 }
 
 func decrypt(data []byte, password []byte) ([]byte, error) {
-	var keyInfo keyInfo
+	var keyInfo encryptedPrivateKeyInfo
 
 	asn1Rest, err := asn1.Unmarshal(data, &keyInfo)
 	if err != nil {
@@ -170,7 +170,7 @@ func encrypt(rand io.Reader, plainKey []byte, password []byte) ([]byte, error) {
 	md.Reset()
 	copy(encryptedKey[encryptedKeyOffset:], digest)
 
-	keyInfo := keyInfo{
+	keyInfo := encryptedPrivateKeyInfo{
 		Algo: pkix.AlgorithmIdentifier{
 			Algorithm:  supportedPrivateKeyAlgorithmOid,
 			Parameters: asn1.RawValue{Tag: 5}, //nolint:mnd
