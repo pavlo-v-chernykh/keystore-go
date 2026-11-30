@@ -11,7 +11,7 @@ import (
 func TestZeroing(t *testing.T) {
 	const tableLength = 20
 
-	var table = make([][]byte, tableLength)
+	table := make([][]byte, tableLength)
 
 	for i := range tableLength {
 		buf := make([]byte, 4096)
@@ -38,7 +38,7 @@ func TestPasswordBytes(t *testing.T) {
 
 	const tableLength = 20
 
-	var table = make([]item, tableLength)
+	table := make([]item, tableLength)
 
 	for i := range tableLength {
 		input := make([]byte, 1024)

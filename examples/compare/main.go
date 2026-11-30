@@ -10,8 +10,7 @@ import (
 	"github.com/pavlo-v-chernykh/keystore-go/v4"
 )
 
-type nonRand struct {
-}
+type nonRand struct{}
 
 func (r nonRand) Read(p []byte) (int, error) {
 	for i := range p {
