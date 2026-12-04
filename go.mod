@@ -1,6 +1,6 @@
 module github.com/pavlo-v-chernykh/keystore-go/v4
 
-go 1.22.7
+go 1.26.0
 
 require github.com/stretchr/testify v1.12.1
 
