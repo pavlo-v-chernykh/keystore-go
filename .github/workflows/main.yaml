@@ -25,7 +25,7 @@ jobs:
       - name: Clone repository
         uses: actions/checkout@v7.0.1
       - name: Set up Go
-        uses: actions/setup-go@v7.0.0
+        uses: actions/setup-go@v7.1.0
         with:
           go-version: stable
           cache: false # golangci-lint-action has its own cache
@@ -50,7 +50,7 @@ jobs:
       - name: Clone repository
         uses: actions/checkout@v7.0.1
       - name: Set up Go
-        uses: actions/setup-go@v7.0.0
+        uses: actions/setup-go@v7.1.0
         with:
           go-version-file: ${{ matrix.go-version-file }}
           go-version: ${{ matrix.go-version }}
