@@ -447,13 +447,15 @@ func TestReadCertificate(t *testing.T) {
 }
 
 func TestReadBytesAcrossChunks(t *testing.T) {
-	buf := make([]byte, 3*readChunkSize+123)
+	const size = 3*readChunkSize + 123
+
+	buf := make([]byte, size)
 	_, err := rand.Read(buf)
 	require.NoError(t, err)
 
 	d := decoder{r: bytes.NewReader(buf), h: sha1.New()}
 
-	bts, err := d.readBytes(uint32(len(buf)))
+	bts, err := d.readBytes(size)
 	require.NoError(t, err)
 	assert.Equal(t, buf, bts)
 
@@ -462,23 +464,24 @@ func TestReadBytesAcrossChunks(t *testing.T) {
 }
 
 func TestReadBytesTruncated(t *testing.T) {
+	const readLen = 3 * readChunkSize
+
 	table := []struct {
-		name    string
-		input   []byte
-		readLen uint32
-		err     error
+		name  string
+		input []byte
+		err   error
 	}{
-		{name: "empty input", input: nil, readLen: 3 * readChunkSize, err: io.EOF},
-		{name: "truncated within first chunk", input: make([]byte, 10), readLen: 3 * readChunkSize, err: io.ErrUnexpectedEOF},
-		{name: "truncated at chunk boundary", input: make([]byte, readChunkSize), readLen: 3 * readChunkSize, err: io.ErrUnexpectedEOF},
-		{name: "truncated in later chunk", input: make([]byte, readChunkSize+10), readLen: 3 * readChunkSize, err: io.ErrUnexpectedEOF},
+		{name: "empty input", input: nil, err: io.EOF},
+		{name: "truncated within first chunk", input: make([]byte, 10), err: io.ErrUnexpectedEOF},
+		{name: "truncated at chunk boundary", input: make([]byte, readChunkSize), err: io.ErrUnexpectedEOF},
+		{name: "truncated in later chunk", input: make([]byte, readChunkSize+10), err: io.ErrUnexpectedEOF},
 	}
 
 	for _, tt := range table {
 		t.Run(tt.name, func(t *testing.T) {
 			d := decoder{r: bytes.NewReader(tt.input), h: sha1.New()}
 
-			bts, err := d.readBytes(tt.readLen)
+			bts, err := d.readBytes(readLen)
 			require.ErrorIs(t, err, tt.err)
 			assert.Nil(t, bts)
 
