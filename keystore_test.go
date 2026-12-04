@@ -2,6 +2,7 @@ package keystore
 
 import (
 	"bytes"
+	"encoding/binary"
 	"encoding/pem"
 	"os"
 	"runtime"
@@ -252,7 +253,7 @@ func readCertificate(t *testing.T) []byte {
 // tiny crafted keystores whose length/count fields claim huge sizes must fail
 // with an error instead of allocating memory proportional to the claimed size.
 func TestLoadOversizedLengthFields(t *testing.T) {
-	be := func(v uint32) []byte { return []byte{byte(v >> 24), byte(v >> 16), byte(v >> 8), byte(v)} }
+	be := func(v uint32) []byte { return binary.BigEndian.AppendUint32(nil, v) }
 	header := func(version uint32) []byte {
 		h := append(be(magic), be(version)...)
 
